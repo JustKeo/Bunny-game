@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bunny's Pastry Quest 🌸✨</title>
+    <style>
+        /* ==========================================
+           1. STYLES & VISUAL DESIGN (Kawaii Theme)
+           ========================================== */
+        :root {
+            --bg-color: #ffeef2;
+            --panel-bg: #ffffff;
+            --primary-pink: #ffb7c5;
+            --dark-pink: #ff85a2;
+            --accent-purple: #b5ead7;
+            --text-color: #5d4037;
+            --border-color: #ffcad4;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Fredoka One', cursive, sans-serif;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: #fff;
+            border: 8px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(255, 183, 197, 0.4);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            background-color: #e8f5e9;
+        }
+
+        /* --- UI Overlay Panels --- */
+        .ui-panel {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        #hud {
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            height: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .stat-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-bar-container {
+            width: 120px;
+            height: 16px;
+            background: #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: var(--dark-pink);
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* --- Dialogue Box --- */
+        #dialogue-box {
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            height: 120px;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: popUp 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #dialogue-text {
+            font-size: 18px;
+            line-height: 1.4;
+            color: var(--text-color);
+        }
+
+        #dialogue-prompt {
+            align-self: flex-end;
+            font-size: 12px;
+            color: var(--dark-pink);
+            animation: blink 1s infinite;
+        }
+
+        /* --- Battle Interface --- */
+        #battle-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 238, 242, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            z-index: 10;
+        }
+
+        .battle-stage {
+            flex: 1;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: relative;
+        }
+
+        .battle-entity {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .battle-sprite {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+
+        .battle-controls {
+            height: 100px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            background: var(--primary-pink);
+            border: 3px solid #fff;
+            border-radius: 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--dark-pink);
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--dark-pink);
+            background: var(--dark-pink);
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--dark-pink);
+        }
+
+        /* --- Start Screen & Menu --- */
+        #start-screen {
+            position: absolute;
+            inset: 0;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            z-index: 20;
+        }
+
+        #start-screen h1 {
+            font-size: 42px;
+            color: var(--dark-pink);
+            text-shadow: 3px 3px 0 #fff;
+        }
+
+        /* Keyframe Animations */
+        @keyframes popUp {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bouncing {
+            animation: bounce 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Main Game Canvas -->
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+        <!-- HUD Panel -->
+        <div id="hud" class="ui-panel">
+            <div class="stat-group">
+                <span>🎀 Bunny</span>
+                <span>LV <span id="player-level">1</span></span>
+            </div>
+            <div class="stat-group">
+                <span>HP:</span>
+                <div class="stat-bar-container">
+                    <div id="hp-bar" class="stat-bar-fill"></div>
+                </div>
+            </div>
+            <div class="stat-group">
+                <span>🍰 Pastries: <span id="pastry-count">0</span>/5</span>
+            </div>
+        </div>
+
+        <!-- Dialogue Box -->
+        <div id="dialogue-box" class="ui-panel">
+            <div id="dialogue-text">Hello! Welcome to the Sweet Forest!</div>
+            <div id="dialogue-prompt">Press [SPACE] or Click to continue...</div>
+        </div>
+
+        <!-- Battle Screen Overlay -->
+        <div id="battle-overlay">
+            <div style="text-align: center; font-size: 24px; color: var(--dark-pink); font-weight: bold;">
+                ✨ Wild Encounter! ✨
+            </div>
+            <div class="battle-stage">
+                <!-- Player Side -->
+                <div class="battle-entity">
+                    <div id="battle-player-sprite" class="battle-sprite bouncing"></div>
+                    <div><strong>Bunny</strong></div>
+                    <div class="stat-bar-container">
+                        <div id="battle-player-hp" class="stat-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Enemy Side -->
+                <div class="battle-entity">
+                    <div id="battle-enemy-sprite" class="battle-sprite bouncing"></div>
+                    <div id="enemy-name"><strong>Salty Slime</strong></div>
+                    <div class="stat-bar-container">
+                        <div id="battle-enemy-hp" class="stat-bar-fill" style="background: #a8e6cf;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battle Action Buttons -->
+            <div class="battle-controls">
+                <button class="btn" onclick="Game.Battle.action('attack')">🎀 Tickle Attack</button>
+                <button class="btn" onclick="Game.Battle.action('heal')">🧁 Eat Cupcake</button>
+                <button class="btn" onclick="Game.Battle.action('wink')">✨ Cute Wink</button>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <h1 class="bouncing">Bunny's Pastry Quest 🌸</h1>
+            <p style="color: var(--text-color); font-size: 18px;">Find all 5 lost pastries & defeat grumpy monsters!</p>
+            <button class="btn" style="padding: 16px 32px; font-size: 24px;" onclick="Game.start()">Start Adventure ✨</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           2. AUDIO SYSTEM (Synthesized Web Audio API)
+           ========================================== */
+        const Sound = {
+            ctx: null,
+            init() {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            },
+            playTone(freq, type, duration) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            step() { this.playTone(300, 'sine', 0.05); },
+            pickup() { 
+                this.playTone(523, 'triangle', 0.1); 
+                setTimeout(() => this.playTone(659, 'triangle', 0.15), 80);
+            },
+            hit() { this.playTone(150, 'sawtooth', 0.2); },
+            win() {
+                const notes = [440, 554, 659, 880];
+                notes.forEach((n, i) => setTimeout(() => this.playTone(n, 'sine', 0.2), i * 100));
+            }
+        };
+
+        /* ==========================================
+           3. CANVAS SPRITE GRAPHICS (Kawaii Art)
+           ========================================== */
+        const Graphics = {
+            drawBunny(ctx, x, y, size) {
+                ctx.save();
+                ctx.translate(x, y);
+
+                // Ears
+                ctx.fillStyle = "#ffffff";
+                ctx.strokeStyle = "#ffcad4";
+                ctx.lineWidth = 3;
+                
+                ctx.beginPath();
+                ctx.ellipse(-size*0.25, -size*0.6, size*0.15, size*0.4, -0.1, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(size*0.25, -size*0.6, size*0.15, size*0.4, 0.1, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+
+                // Inner Ears
+                ctx.fillStyle = "#ffb7c5";
+                ctx.beginPath();
+                ctx.ellipse(-size*0.25, -size*0.6, size*0.08, size*0.25, -0.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(size*0.25, -size*0.6, size*0.08, size*0.25, 0.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Body/Head
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(0, 0, size*0.45, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+
+                // Eyes
+                ctx.fillStyle = "#5d4037";
+                ctx.beginPath();
+                ctx.arc(-size*0.18, -size*0.05, size*0.06, 0, Math.PI * 2);
+                ctx.arc(size*0.18, -size*0.05, size*0.06, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cheeks
+                ctx.fillStyle = "rgba(255, 133, 162, 0.5)";
+                ctx.beginPath();
+                ctx.arc(-size*0.25, size*0.1, size*0.08, 0, Math.PI * 2);
+                ctx.arc(size*0.25, size*0.1, size*0.08, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Mouth
+                ctx.strokeStyle = "#5d4037";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, size*0.05, size*0.05, 0, Math.PI);
+                ctx.stroke();
+
+                ctx.restore();
+            },
+
+            drawSlime(ctx, x, y, size, color="#a8e6cf") {
+                ctx.save();
+                ctx.translate(x, y);
+
+                ctx.fillStyle = color;
+                ctx.strokeStyle = "#81c784";
+                ctx.lineWidth = 3;
+
+                ctx.beginPath();
+                ctx.moveTo(-size*0.4, size*0.3);
+                ctx.bezierCurveTo(-size*0.5, -size*0.3, size*0.5, -size*0.3, size*0.4, size*0.3);
+                ctx.bezierCurveTo(size*0.4, size*0.45, -size*0.4, size*0.45, -size*0.4, size*0.3);
+                ctx.fill(); ctx.stroke();
+
+                // Eyes
+                ctx.fillStyle = "#5d4037";
+                ctx.beginPath();
+                ctx.arc(-size*0.15, 0, size*0.05, 0, Math.PI * 2);
+                ctx.arc(size*0.15, 0, size*0.05, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Blush
+                ctx.fillStyle = "rgba(255, 133, 162, 0.4)";
+                ctx.beginPath();
+                ctx.arc(-size*0.22, size*0.1, size*0.05, 0, Math.PI * 2);
+                ctx.arc(size*0.22, size*0.1, size*0.05, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            },
+
+            drawPastry(ctx, x, y, size) {
+                ctx.save();
+                ctx.translate(x, y);
+
+                // Cupcake Base
+                ctx.fillStyle = "#ffd3b6";
+                ctx.beginPath();
+                ctx.moveTo(-size*0.25, size*0.1);
+                ctx.lineTo(-size*0.2, size*0.35);
+                ctx.lineTo(size*0.2, size*0.35);
+                ctx.lineTo(size*0.25, size*0.1);
+                ctx.closePath();
+                ctx.fill();
+
+                // Frosting
+                ctx.fillStyle = "#ff85a2";
+                ctx.beginPath();
+                ctx.arc(0, -size*0.05, size*0.28, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cherry
+                ctx.fillStyle = "#ff4757";
+                ctx.beginPath();
+                ctx.arc(0, -size*0.3, size*0.08, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        };
+
+        /* ==========================================
+           4. GAME LOGIC ENGINE
+           ========================================== */
+        const Game = {
+            canvas: null,
+            ctx: null,
+            gridSize: 40,
+            cols: 20,
+            rows: 15,
+            state: 'START', // START, WORLD, DIALOGUE, BATTLE
+
+            player: {
+                x: 2,
+                y: 2,
+                hp: 100,
+                maxHp: 100,
+                level: 1,
+                pastries: 0
+            },
+
+            map: [],
+            entities: [],
+            currentDialogue: [],
+            dialogueIdx: 0,
+
+            init() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.bindInputs();
+                this.generateMap();
+            },
+
+            start() {
+                Sound.init();
+                document.getElementById('start-screen').style.display = 'none';
+                this.state = 'WORLD';
+                this.updateHUD();
+                this.loop();
+                this.triggerDialogue([
+                    "Welcome to Bunny's Pastry Quest! 🌸",
+                    "Use ARROW KEYS or WASD to move around.",
+                    "Collect all 5 lost Cupcakes 🍰 to win!",
+                    "Watch out for grumpy Slimes in the tall grass!"
+                ]);
+            },
+
+            generateMap() {
+                // 0: Grass, 1: Tree (Obstacle), 2: Flower
+                for (let r = 0; r < this.rows; r++) {
+                    this.map[r] = [];
+                    for (let c = 0; c < this.cols; c++) {
+                        if (r === 0 || r === this.rows-1 || c === 0 || c === this.cols-1) {
+                            this.map[r][c] = 1; // Border Trees
+                        } else {
+                            this.map[r][c] = Math.random() < 0.15 ? 1 : (Math.random() < 0.2 ? 2 : 0);
+                        }
+                    }
+                }
+                this.map[2][2] = 0; // Clear player spawn
+
+                // Spawn Pastries
+                for (let i = 0; i < 5; i++) {
+                    let rx, ry;
+                    do {
+                        rx = Math.floor(Math.random() * (this.cols - 2)) + 1;
+                        ry = Math.floor(Math.random() * (this.rows - 2)) + 1;
+                    } while (this.map[ry][rx] !== 0 || (rx === 2 && ry === 2));
+
+                    this.entities.push({ type: 'pastry', x: rx, y: ry, active: true });
+                }
+
+                // Spawn Friendly NPC
+                this.entities.push({ 
+                    type: 'npc', 
+                    x: 5, 
+                    y: 3, 
+                    name: 'Beary',
+                    dialogue: ["Beary: Hi Bunny! 🐻", "Please help us collect all the lost cupcakes!"] 
+                });
+            },
+
+            bindInputs() {
+                window.addEventListener('keydown', (e) => {
+                    if (this.state === 'WORLD') {
+                        let dx = 0, dy = 0;
+                        if (e.key === 'ArrowUp' || e.key === 'w') dy = -1;
+                        if (e.key === 'ArrowDown' || e.key === 's') dy = 1;
+                        if (e.key === 'ArrowLeft' || e.key === 'a') dx = -1;
+                        if (e.key === 'ArrowRight' || e.key === 'd') dx = 1;
+                        
+                        if (dx !== 0 || dy !== 0) this.movePlayer(dx, dy);
+                    } else if (this.state === 'DIALOGUE' && (e.key === ' ' || e.key === 'Enter')) {
+                        this.advanceDialogue();
+                    }
+                });
+
+                document.getElementById('dialogue-box').addEventListener('click', () => {
+                    if (this.state === 'DIALOGUE') this.advanceDialogue();
+                });
+            },
+
+            movePlayer(dx, dy) {
+                const newX = this.player.x + dx;
+                const newY = this.player.y + dy;
+
+                // Collision Check
+                if (this.map[newY][newX] === 1) return;
+
+                // NPC Interaction
+                const npc = this.entities.find(e => e.type === 'npc' && e.x === newX && e.y === newY);
+                if (npc) {
+                    this.triggerDialogue(npc.dialogue);
+                    return;
+                }
+
+                this.player.x = newX;
+                this.player.y = newY;
+                Sound.step();
+
+                // Check Pastry Pickup
+                const pastry = this.entities.find(e => e.type === 'pastry' && e.active && e.x === newX && e.y === newY);
+                if (pastry) {
+                    pastry.active = false;
+                    this.player.pastries++;
+                    Sound.pickup();
+                    this.updateHUD();
+                    
+                    if (this.player.pastries >= 5) {
+                        this.triggerDialogue([
+                            "🎉 CONGRATULATIONS! 🎉",
+                            "You found all 5 pastries!",
+                            "Bunny saved the Sweet Forest!"
+                        ]);
+                    } else {
+                        this.triggerDialogue([`You found a yummy Cupcake! 🧁 (${this.player.pastries}/5)`]);
+                    }
+                    return;
+                }
+
+                // Random Battle Encounter (15% chance per step)
+                if (Math.random() < 0.15) {
+                    this.Battle.start();
+                }
+            },
+
+            triggerDialogue(lines) {
+                this.currentDialogue = lines;
+                this.dialogueIdx = 0;
+                this.state = 'DIALOGUE';
+                document.getElementById('dialogue-box').style.display = 'flex';
+                this.showDialogueLine();
+            },
+
+            showDialogueLine() {
+                document.getElementById('dialogue-text').innerText = this.currentDialogue[this.dialogueIdx];
+            },
+
+            advanceDialogue() {
+                this.dialogueIdx++;
+                if (this.dialogueIdx >= this.currentDialogue.length) {
+                    document.getElementById('dialogue-box').style.display = 'none';
+                    this.state = 'WORLD';
+                } else {
+                    this.showDialogueLine();
+                }
+            },
+
+            updateHUD() {
+                document.getElementById('player-level').innerText = this.player.level;
+                document.getElementById('pastry-count').innerText = this.player.pastries;
+                document.getElementById('hp-bar').style.width = `${(this.player.hp / this.player.maxHp) * 100}%`;
+            },
+
+            render() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw Map Tiles
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const x = c * this.gridSize;
+                        const y = r * this.gridSize;
+
+                        if (this.map[r][c] === 1) {
+                            // Tree
+                            this.ctx.fillStyle = "#c8e6c9";
+                            this.ctx.fillRect(x, y, this.gridSize, this.gridSize);
+                            this.ctx.fillStyle = "#81c784";
+                            this.ctx.beginPath();
+                            this.ctx.arc(x + 20, y + 20, 16, 0, Math.PI * 2);
+                            this.ctx.fill();
+                        } else {
+                            // Grass
+                            this.ctx.fillStyle = (r + c) % 2 === 0 ? "#e8f5e9" : "#f1f8e9";
+                            this.ctx.fillRect(x, y, this.gridSize, this.gridSize);
+
+                            if (this.map[r][c] === 2) {
+                                // Flower
+                                this.ctx.fillStyle = "#ffb7c5";
+                                this.ctx.beginPath();
+                                this.ctx.arc(x + 20, y + 20, 4, 0, Math.PI * 2);
+                                this.ctx.fill();
+                            }
+                        }
+                    }
+                }
+
+                // Draw Entities
+                this.entities.forEach(e => {
+                    if (!e.active && e.type === 'pastry') return;
+                    const ex = e.x * this.gridSize + this.gridSize / 2;
+                    const ey = e.y * this.gridSize + this.gridSize / 2;
+
+                    if (e.type === 'pastry') Graphics.drawPastry(this.ctx, ex, ey, 30);
+                    if (e.type === 'npc') Graphics.drawSlime(this.ctx, ex, ey, 35, "#ffb7c5");
+                });
+
+                // Draw Player
+                Graphics.drawBunny(
+                    this.ctx, 
+                    this.player.x * this.gridSize + this.gridSize / 2, 
+                    this.player.y * this.gridSize + this.gridSize / 2, 
+                    35
+                );
+            },
+
+            loop() {
+                if (Game.state === 'WORLD' || Game.state === 'DIALOGUE') {
+                    Game.render();
+                }
+                requestAnimationFrame(Game.loop);
+            },
+
+            /* ==========================================
+               5. BATTLE SYSTEM MODE
+               ========================================== */
+            Battle: {
+                enemyHp: 30,
+                maxEnemyHp: 30,
+
+                start() {
+                    Game.state = 'BATTLE';
+                    this.enemyHp = 30 + (Game.player.level * 10);
+                    this.maxEnemyHp = this.enemyHp;
+
+                    document.getElementById('battle-overlay').style.display = 'flex';
+                    this.renderSprites();
+                    this.updateStats();
+                },
+
+                renderSprites() {
+                    const pContainer = document.getElementById('battle-player-sprite');
+                    const eContainer = document.getElementById('battle-enemy-sprite');
+                    pContainer.innerHTML = '';
+                    eContainer.innerHTML = '';
+
+                    // Create Canvas overlays for battle sprites
+                    const pCanvas = document.createElement('canvas');
+                    pCanvas.width = 120; pCanvas.height = 120;
+                    Graphics.drawBunny(pCanvas.getContext('2d'), 60, 60, 80);
+                    pContainer.appendChild(pCanvas);
+
+                    const eCanvas = document.createElement('canvas');
+                    eCanvas.width = 120; eCanvas.height = 120;
+                    Graphics.drawSlime(eCanvas.getContext('2d'), 60, 60, 80);
+                    eContainer.appendChild(eCanvas);
+                },
+
+                updateStats() {
+                    document.getElementById('battle-player-hp').style.width = `${(Game.player.hp / Game.player.maxHp) * 100}%`;
+                    document.getElementById('battle-enemy-hp').style.width = `${(this.enemyHp / this.maxEnemyHp) * 100}%`;
+                },
+
+                action(type) {
+                    if (type === 'attack') {
+                        const dmg = 10 + (Game.player.level * 5);
+                        this.enemyHp = Math.max(0, this.enemyHp - dmg);
+                        Sound.hit();
+                    } else if (type === 'heal') {
+                        Game.player.hp = Math.min(Game.player.maxHp, Game.player.hp + 25);
+                        Sound.pickup();
+                    } else if (type === 'wink') {
+                        this.enemyHp = Math.max(0, this.enemyHp - 15);
+                        Sound.win();
+                    }
+
+                    this.updateStats();
+
+                    // Check Win Condition
+                    if (this.enemyHp <= 0) {
+                        setTimeout(() => {
+                            Sound.win();
+                            alert("✨ You defeated the Grumpy Slime! Level Up! ✨");
+                            Game.player.level++;
+                            Game.player.maxHp += 20;
+                            Game.player.hp = Game.player.maxHp;
+                            Game.updateHUD();
+                            this.end();
+                        }, 200);
+                        return;
+                    }
+
+                    // Enemy Turn Attack
+                    setTimeout(() => {
+                        const enemyDmg = Math.floor(Math.random() * 8) + 5;
+                        Game.player.hp = Math.max(0, Game.player.hp - enemyDmg);
+                        Sound.hit();
+                        this.updateStats();
+
+                        if (Game.player.hp <= 0) {
+                            alert("Oh no! Bunny passed out! Restarting at full health...");
+                            Game.player.hp = Game.player.maxHp;
+                            Game.updateHUD();
+                            this.end();
+                        }
+                    }, 500);
+                },
+
+                end() {
+                    document.getElementById('battle-overlay').style.display = 'none';
+                    Game.state = 'WORLD';
+                }
+            }
+        };
+
+        // Initialize engine on load
+        window.onload = () => Game.init();
+    </script>
+</body>
+</html>
