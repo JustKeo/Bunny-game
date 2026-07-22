@@ -6,7 +6,7 @@
     <title>Bunny's Pastry Quest: Ultimate Multiverse 🌸✨</title>
     <style>
         /* ==========================================
-           1. STYLES & UI DESIGN
+           1. STYLES & KAWAII ANIMATIONS
            ========================================== */
         :root {
             --bg-color: #ffeef2;
@@ -14,7 +14,6 @@
             --primary-pink: #ffb7c5;
             --dark-pink: #ff85a2;
             --accent-green: #a8e6cf;
-            --accent-purple: #d7aefb;
             --text-color: #5d4037;
             --border-color: #ffcad4;
         }
@@ -65,12 +64,19 @@
             touch-action: none;
         }
 
+        /* --- FX Overlay Layer (Non-blocking) --- */
+        #fx-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
         /* --- HUD Panel --- */
         #hud {
             position: absolute;
-            top: 8px;
-            left: 8px;
-            right: 8px;
+            top: 8px; left: 8px; right: 8px;
             height: 48px;
             background: var(--panel-bg);
             border: 3px solid var(--border-color);
@@ -85,191 +91,127 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
 
-        .stat-group {
-            display: flex;
-            align-items: center;
-            gap: 3px;
-        }
+        .stat-group { display: flex; align-items: center; gap: 3px; }
 
         .stat-bar-container {
-            width: 50px;
-            height: 10px;
-            background: #eee;
-            border-radius: 6px;
-            overflow: hidden;
-            border: 2px solid var(--border-color);
+            width: 50px; height: 10px;
+            background: #eee; border-radius: 6px;
+            overflow: hidden; border: 2px solid var(--border-color);
         }
 
         .stat-bar-fill {
-            height: 100%;
-            background: var(--dark-pink);
-            width: 100%;
-            transition: width 0.2s linear;
+            height: 100%; background: var(--dark-pink);
+            width: 100%; transition: width 0.2s linear;
         }
 
         .icon-btn {
             background: var(--primary-pink);
-            border: 2px solid #fff;
-            border-radius: 10px;
-            color: #fff;
-            padding: 4px 8px;
-            font-size: 12px;
-            cursor: pointer;
-            box-shadow: 0 2px 0 var(--dark-pink);
+            border: 2px solid #fff; border-radius: 10px;
+            color: #fff; padding: 4px 8px; font-size: 12px;
+            cursor: pointer; box-shadow: 0 2px 0 var(--dark-pink);
         }
+
+        /* --- Achievement Banner Banner FX --- */
+        #achievement-banner {
+            position: absolute;
+            top: -70px; left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            border: 3px solid var(--dark-pink);
+            border-radius: 20px;
+            padding: 8px 16px;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 4px 12px rgba(255,133,162,0.4);
+            z-index: 50;
+            transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #achievement-banner.show { top: 15px; }
 
         /* --- Touch D-Pad Controls --- */
         #dpad-container {
-            width: 100%;
-            height: 45%;
+            width: 100%; height: 45%;
             background: var(--bg-color);
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(3, 1fr);
-            padding: 8px;
-            gap: 6px;
+            padding: 8px; gap: 6px;
             border-top: 4px solid var(--border-color);
             box-sizing: border-box;
         }
 
         .dbtn {
             background: var(--primary-pink);
-            border: 2px solid #fff;
-            border-radius: 16px;
-            color: #fff;
-            font-size: 24px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border: 2px solid #fff; border-radius: 16px;
+            color: #fff; font-size: 24px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
             box-shadow: 0 4px 0 var(--dark-pink);
         }
 
-        .dbtn:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 var(--dark-pink);
-        }
-
+        .dbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--dark-pink); }
         .dbtn-empty { visibility: hidden; }
 
         /* --- Modals & Overlays --- */
         .modal {
-            position: absolute;
-            inset: 12px;
+            position: absolute; inset: 12px;
             background: var(--panel-bg);
             border: 4px solid var(--border-color);
-            border-radius: 20px;
-            padding: 16px;
-            display: none;
-            flex-direction: column;
+            border-radius: 20px; padding: 16px;
+            display: none; flex-direction: column;
             justify-content: space-between;
-            z-index: 25;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            z-index: 25; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
             overflow-y: auto;
         }
 
-        .modal-title {
-            font-size: 20px;
-            color: var(--dark-pink);
-            text-align: center;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+        .modal-title { font-size: 20px; color: var(--dark-pink); text-align: center; font-weight: bold; margin-bottom: 10px; }
 
         .shop-item, .achievement-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center;
             background: rgba(255, 238, 242, 0.6);
             border: 2px solid var(--border-color);
-            padding: 8px 12px;
-            border-radius: 12px;
-            margin-bottom: 8px;
-            font-size: 13px;
+            padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 13px;
         }
 
         /* --- Dialogue Box --- */
         #dialogue-box {
-            position: absolute;
-            bottom: 46%;
-            left: 10px;
-            right: 10px;
-            min-height: 85px;
-            background: var(--panel-bg);
-            border: 3px solid var(--border-color);
-            border-radius: 16px;
-            padding: 10px;
-            display: none;
-            flex-direction: column;
-            justify-content: space-between;
-            z-index: 10;
-            font-size: 13px;
+            position: absolute; bottom: 46%; left: 10px; right: 10px;
+            min-height: 85px; background: var(--panel-bg);
+            border: 3px solid var(--border-color); border-radius: 16px;
+            padding: 10px; display: none; flex-direction: column;
+            justify-content: space-between; z-index: 10; font-size: 13px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        #dialogue-prompt {
-            align-self: flex-end;
-            font-size: 10px;
-            color: var(--dark-pink);
-            animation: blink 1s infinite;
-        }
+        #dialogue-prompt { align-self: flex-end; font-size: 10px; color: var(--dark-pink); animation: blink 1s infinite; }
 
         /* --- Battle Interface --- */
         #battle-overlay {
-            position: absolute;
-            inset: 0;
+            position: absolute; inset: 0;
             background: var(--bg-color);
-            display: none;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 16px;
-            z-index: 15;
+            display: none; flex-direction: column;
+            justify-content: space-between; padding: 16px; z-index: 15;
         }
 
-        .battle-stage {
-            flex: 1;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-        }
-
+        .battle-stage { flex: 1; display: flex; justify-content: space-around; align-items: center; }
         .battle-sprite { width: 85px; height: 85px; }
-
-        .battle-controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
+        .battle-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 
         .btn {
             background: var(--primary-pink);
-            border: 2px solid #fff;
-            border-radius: 12px;
-            color: #fff;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: bold;
-            padding: 10px;
-            cursor: pointer;
-            box-shadow: 0 3px 0 var(--dark-pink);
-            text-align: center;
+            border: 2px solid #fff; border-radius: 12px;
+            color: #fff; font-family: inherit; font-size: 14px;
+            font-weight: bold; padding: 10px; cursor: pointer;
+            box-shadow: 0 3px 0 var(--dark-pink); text-align: center;
         }
 
         .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--dark-pink); }
 
         #start-screen {
-            position: absolute;
-            inset: 0;
+            position: absolute; inset: 0;
             background: var(--bg-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            gap: 16px;
-            z-index: 30;
-            text-align: center;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 20px; gap: 16px; z-index: 30; text-align: center;
         }
 
         #start-screen h1 { font-size: 28px; color: var(--dark-pink); text-shadow: 2px 2px 0 #fff; }
@@ -282,23 +224,27 @@
 <body>
 
     <div id="game-container">
+        <!-- Visual FX Canvas Overlay -->
+        <canvas id="fx-canvas"></canvas>
+
+        <!-- Achievement Toast Banner -->
+        <div id="achievement-banner">
+            <span style="font-size: 24px;">🏆</span>
+            <div>
+                <strong id="ach-title" style="color: var(--dark-pink); font-size: 13px;">Achievement Unlocked!</strong>
+                <p id="ach-desc" style="font-size: 11px;">You did something cool!</p>
+            </div>
+        </div>
+
         <!-- HUD Bar -->
         <div id="hud">
-            <div class="stat-group">
-                <span>🎀 LV <span id="player-level">1</span></span>
-            </div>
+            <div class="stat-group"><span>🎀 LV <span id="player-level">1</span></span></div>
             <div class="stat-group">
                 <span>HP</span>
-                <div class="stat-bar-container">
-                    <div id="hp-bar" class="stat-bar-fill"></div>
-                </div>
+                <div class="stat-bar-container"><div id="hp-bar" class="stat-bar-fill"></div></div>
             </div>
-            <div class="stat-group">
-                <span>🪙 <span id="coin-count">0</span></span>
-            </div>
-            <div class="stat-group">
-                <span id="world-name-display">W1</span> (<span id="item-count">0</span>/5)
-            </div>
+            <div class="stat-group"><span>🪙 <span id="coin-count">0</span></span></div>
+            <div class="stat-group"><span id="world-name-display">W1</span> (<span id="item-count">0</span>/5)</div>
             <button class="icon-btn" onclick="Game.openShop()">🛒</button>
             <button class="icon-btn" onclick="Game.openAchievements()">🏆</button>
         </div>
@@ -331,15 +277,15 @@
             <div>
                 <div class="shop-item">
                     <div><strong>🍓 Strawberry Potion</strong><br><small>Restores 35 HP</small></div>
-                    <button class="btn" onclick="Game.buyItem('potion', 15)">15 🪙</button>
+                    <button class="btn" onclick="Game.buyItem('potion', 15, event)">15 🪙</button>
                 </div>
                 <div class="shop-item">
                     <div><strong>🍪 Power Cookie</strong><br><small>Increases Attack Damage</small></div>
-                    <button class="btn" onclick="Game.buyItem('cookie', 25)">25 🪙</button>
+                    <button class="btn" onclick="Game.buyItem('cookie', 25, event)">25 🪙</button>
                 </div>
                 <div class="shop-item">
                     <div><strong>🌈 Rainbow Shield</strong><br><small>Reduces damage taken</small></div>
-                    <button class="btn" onclick="Game.buyItem('shield', 40)">40 🪙</button>
+                    <button class="btn" onclick="Game.buyItem('shield', 40, event)">40 🪙</button>
                 </div>
             </div>
             <button class="btn" onclick="Game.closeModals()">Close Shop</button>
@@ -361,16 +307,12 @@
                 <div class="battle-entity">
                     <div id="battle-player-sprite" class="battle-sprite bouncing"></div>
                     <div><strong>Bunny</strong></div>
-                    <div class="stat-bar-container">
-                        <div id="battle-player-hp" class="stat-bar-fill"></div>
-                    </div>
+                    <div class="stat-bar-container"><div id="battle-player-hp" class="stat-bar-fill"></div></div>
                 </div>
                 <div class="battle-entity">
                     <div id="battle-enemy-sprite" class="battle-sprite bouncing"></div>
                     <div id="enemy-name"><strong>Slime</strong></div>
-                    <div class="stat-bar-container">
-                        <div id="battle-enemy-hp" class="stat-bar-fill" style="background: var(--accent-green);"></div>
-                    </div>
+                    <div class="stat-bar-container"><div id="battle-enemy-hp" class="stat-bar-fill" style="background: var(--accent-green);"></div></div>
                 </div>
             </div>
             <div class="battle-controls">
@@ -384,14 +326,81 @@
         <!-- Start Screen -->
         <div id="start-screen">
             <h1 class="bouncing">Bunny's Multiverse 🌸</h1>
-            <p style="font-size: 13px; color: var(--text-color);">6 Worlds, Secret Levels, Shop & Abilities!</p>
+            <p style="font-size: 13px; color: var(--text-color);">6 Worlds, Visual FX, Shop & Abilities!</p>
             <button class="btn" style="padding: 14px 28px; font-size: 18px;" onclick="Game.start()">Start Game ✨</button>
         </div>
     </div>
 
     <script>
         /* ==========================================
-           2. AUDIO SYSTEM
+           2. LIGHTWEIGHT PARTICLE & VISUAL FX ENGINE
+           ========================================== */
+        const FX = {
+            canvas: null, ctx: null, particles: [],
+            init() {
+                this.canvas = document.getElementById('fx-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.loop();
+            },
+            resize() {
+                if (!this.canvas) return;
+                this.canvas.width = this.canvas.parentElement.clientWidth;
+                this.canvas.height = this.canvas.parentElement.clientHeight;
+            },
+            spawn(x, y, count, type) {
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: x, y: y,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: (Math.random() - 0.5) * 6 - 2,
+                        size: Math.random() * 8 + 4,
+                        life: 1,
+                        decay: Math.random() * 0.03 + 0.02,
+                        type: type, // 'heart', 'star', 'glitter'
+                        color: ['#ffb7c5', '#ff85a2', '#b5ead7', '#e2f0cb', '#ffdac1'][Math.floor(Math.random()*5)]
+                    });
+                }
+            },
+            update() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx; p.y += p.vy;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        this.particles.splice(i, 1);
+                        continue;
+                    }
+
+                    this.ctx.save();
+                    this.ctx.globalAlpha = p.life;
+                    this.ctx.fillStyle = p.color;
+
+                    if (p.type === 'heart') {
+                        this.ctx.font = `${p.size * 2}px sans-serif`;
+                        this.ctx.fillText('💖', p.x, p.y);
+                    } else if (p.type === 'star') {
+                        this.ctx.font = `${p.size * 2}px sans-serif`;
+                        this.ctx.fillText('✨', p.x, p.y);
+                    } else {
+                        this.ctx.beginPath();
+                        this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        this.ctx.fill();
+                    }
+                    this.ctx.restore();
+                }
+            },
+            loop() {
+                FX.update();
+                requestAnimationFrame(FX.loop);
+            }
+        };
+
+        /* ==========================================
+           3. AUDIO ENGINE
            ========================================== */
         const Sound = {
             ctx: null,
@@ -416,7 +425,7 @@
         };
 
         /* ==========================================
-           3. WORLD CONFIGURATION & ACHIEVEMENTS
+           4. WORLD & ACHIEVEMENTS CONFIG
            ========================================== */
         const WORLDS = [
             { name: "Sweet Forest", icon: "🍰", bgColor: "#e8f5e9", tile1: "#e8f5e9", tile2: "#f1f8e9", tree: "#81c784", enemy: "Salty Slime", enemyColor: "#a8e6cf", item: "cupcake" },
@@ -424,7 +433,7 @@
             { name: "Strawberry Boba Sea", icon: "🧋", bgColor: "#e0f7fa", tile1: "#e0f7fa", tile2: "#b2ebf2", tree: "#4dd0e1", enemy: "Boba Slime", enemyColor: "#b2194c", item: "boba" },
             { name: "Starry Donut Galaxy", icon: "🍩", bgColor: "#f3e5f5", tile1: "#f3e5f5", tile2: "#e1bee7", tree: "#ba68c8", enemy: "Cosmic Slime", enemyColor: "#7e57c2", item: "donut" },
             { name: "Ice Cream Igloos", icon: "🍧", bgColor: "#e1f5fe", tile1: "#e1f5fe", tile2: "#b3e5fc", tree: "#81d4fa", enemy: "Frosty Slime", enemyColor: "#4fc3f7", item: "icecream" },
-            { name: "Rainbow Palace (Secret)", icon: "🦄", bgColor: "#fffde7", tile1: "#fffde7", tile2: "#fff9c4", tree: "#ffee58", enemy: "Rainbow King", enemyColor: "#ff4081", item: "star" }
+            { name: "Rainbow Palace", icon: "🦄", bgColor: "#fffde7", tile1: "#fffde7", tile2: "#fff9c4", tree: "#ffee58", enemy: "Rainbow King", enemyColor: "#ff4081", item: "star" }
         ];
 
         const ACHIEVEMENTS = {
@@ -435,7 +444,7 @@
         };
 
         /* ==========================================
-           4. GRAPHICS ENGINE
+           5. GRAPHICS ENGINE
            ========================================== */
         const Graphics = {
             cache: {},
@@ -490,7 +499,7 @@
         };
 
         /* ==========================================
-           5. MAIN GAME LOGIC
+           6. MAIN GAME LOGIC ENGINE
            ========================================== */
         const Game = {
             canvas: null, ctx: null, gridSize: 36, cols: 10, rows: 12, state: 'START', currentWorldIdx: 0,
@@ -502,6 +511,7 @@
                 this.ctx = this.canvas.getContext('2d');
                 this.resizeCanvas();
                 this.bindInputs();
+                FX.init();
                 window.addEventListener('resize', () => this.resizeCanvas());
             },
 
@@ -553,7 +563,6 @@
                     this.entities.push({ type: 'item', itemType: w.item, x: rx, y: ry, active: true });
                 }
 
-                // Random Secret Portal Trigger Chance in Worlds 2+
                 if (this.currentWorldIdx >= 1 && Math.random() < 0.5) {
                     this.secretPortal = { x: 8, y: 1, active: true };
                 }
@@ -593,8 +602,9 @@
                 this.player.x = newX; this.player.y = newY;
                 Sound.step(); this.dirtyRender = true;
 
-                // Check Main Portal
+                // Portal Warp FX
                 if (this.portal && this.portal.active && newX === this.portal.x && newY === this.portal.y) {
+                    FX.spawn(window.innerWidth / 2, window.innerHeight / 3, 20, 'star');
                     if (this.currentWorldIdx + 1 < WORLDS.length - 1) {
                         Sound.win(); this.loadWorld(this.currentWorldIdx + 1);
                     } else {
@@ -603,11 +613,11 @@
                     return;
                 }
 
-                // Check Secret Portal
+                // Secret Portal Warp FX
                 if (this.secretPortal && this.secretPortal.active && newX === this.secretPortal.x && newY === this.secretPortal.y) {
+                    FX.spawn(window.innerWidth / 2, window.innerHeight / 3, 25, 'star');
                     this.unlockAchievement('secret_finder');
-                    Sound.portal();
-                    this.loadWorld(5); // Secret World
+                    Sound.portal(); this.loadWorld(5);
                     return;
                 }
 
@@ -620,7 +630,6 @@
                     return;
                 }
 
-                // Encounters
                 if (Math.random() < 0.12) this.Battle.start();
             },
 
@@ -658,19 +667,32 @@
                 document.getElementById('shop-modal').style.display = 'none';
                 document.getElementById('achievements-modal').style.display = 'none';
             },
-            buyItem(type, cost) {
+            buyItem(type, cost, event) {
                 if (this.player.coins >= cost) {
                     this.player.coins -= cost;
                     if (type === 'potion') this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
                     if (type === 'cookie') this.player.atkBonus += 5;
+                    
+                    // Shopping Heart Burst FX
+                    if (event) FX.spawn(event.clientX, event.clientY, 12, 'heart');
+
                     this.unlockAchievement('shopper');
-                    this.updateHUD(); Sound.pickup(); alert("Item purchased!");
+                    this.updateHUD(); Sound.pickup();
                 } else alert("Not enough coins!");
             },
             unlockAchievement(id) {
                 if (ACHIEVEMENTS[id] && !ACHIEVEMENTS[id].unlocked) {
                     ACHIEVEMENTS[id].unlocked = true;
                     Sound.win();
+                    
+                    // Show Floating Achievement Toast Banner
+                    const banner = document.getElementById('achievement-banner');
+                    document.getElementById('ach-title').innerText = ACHIEVEMENTS[id].title;
+                    document.getElementById('ach-desc').innerText = ACHIEVEMENTS[id].desc;
+                    banner.classList.add('show');
+                    FX.spawn(window.innerWidth / 2, 50, 15, 'star');
+
+                    setTimeout(() => banner.classList.remove('show'), 3000);
                 }
             },
 
@@ -716,7 +738,7 @@
             },
 
             /* ==========================================
-               6. BATTLE SYSTEM
+               7. BATTLE SYSTEM
                ========================================== */
             Battle: {
                 enemyHp: 30, maxEnemyHp: 30,
@@ -741,10 +763,26 @@
                 },
                 action(type) {
                     let dmg = 10 + Game.player.atkBonus;
-                    if (type === 'attack') { this.enemyHp = Math.max(0, this.enemyHp - dmg); Sound.hit(); }
-                    else if (type === 'glitter') { this.enemyHp = Math.max(0, this.enemyHp - (dmg + 12)); Sound.hit(); }
-                    else if (type === 'heal') { Game.player.hp = Math.min(Game.player.maxHp, Game.player.hp + 20); Sound.pickup(); }
-                    else if (type === 'wink') { this.enemyHp = Math.max(0, this.enemyHp - 15); Sound.win(); }
+                    const enemyEl = document.getElementById('battle-enemy-sprite');
+                    const rect = enemyEl.getBoundingClientRect();
+
+                    if (type === 'attack') { 
+                        this.enemyHp = Math.max(0, this.enemyHp - dmg); Sound.hit();
+                        FX.spawn(rect.left + 40, rect.top + 40, 8, 'glitter');
+                    }
+                    else if (type === 'glitter') { 
+                        this.enemyHp = Math.max(0, this.enemyHp - (dmg + 12)); Sound.hit();
+                        FX.spawn(rect.left + 40, rect.top + 40, 20, 'star');
+                    }
+                    else if (type === 'heal') { 
+                        Game.player.hp = Math.min(Game.player.maxHp, Game.player.hp + 20); Sound.pickup();
+                        const pRect = document.getElementById('battle-player-sprite').getBoundingClientRect();
+                        FX.spawn(pRect.left + 40, pRect.top + 40, 10, 'heart');
+                    }
+                    else if (type === 'wink') { 
+                        this.enemyHp = Math.max(0, this.enemyHp - 15); Sound.win();
+                        FX.spawn(rect.left + 40, rect.top + 40, 12, 'heart');
+                    }
 
                     this.updateStats();
 
