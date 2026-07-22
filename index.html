@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bunny's Pastry Quest: World Tour 🌸✨</title>
+    <title>Bunny's Pastry Quest: Ultimate Multiverse 🌸✨</title>
     <style>
         /* ==========================================
-           1. STYLES & KAWAII THEMING
+           1. STYLES & UI DESIGN
            ========================================== */
         :root {
             --bg-color: #ffeef2;
@@ -14,6 +14,7 @@
             --primary-pink: #ffb7c5;
             --dark-pink: #ff85a2;
             --accent-green: #a8e6cf;
+            --accent-purple: #d7aefb;
             --text-color: #5d4037;
             --border-color: #ffcad4;
         }
@@ -60,25 +61,25 @@
         canvas {
             display: block;
             width: 100%;
-            height: 60%;
+            height: 55%;
             touch-action: none;
         }
 
         /* --- HUD Panel --- */
         #hud {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            height: 50px;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            height: 48px;
             background: var(--panel-bg);
             border: 3px solid var(--border-color);
             border-radius: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 10px;
-            font-size: 13px;
+            padding: 0 8px;
+            font-size: 12px;
             font-weight: bold;
             z-index: 5;
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
@@ -87,12 +88,12 @@
         .stat-group {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
         }
 
         .stat-bar-container {
-            width: 65px;
-            height: 12px;
+            width: 50px;
+            height: 10px;
             background: #eee;
             border-radius: 6px;
             overflow: hidden;
@@ -106,10 +107,21 @@
             transition: width 0.2s linear;
         }
 
-        /* --- Touch D-Pad --- */
+        .icon-btn {
+            background: var(--primary-pink);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            color: #fff;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 0 var(--dark-pink);
+        }
+
+        /* --- Touch D-Pad Controls --- */
         #dpad-container {
             width: 100%;
-            height: 40%;
+            height: 45%;
             background: var(--bg-color);
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -140,28 +152,64 @@
 
         .dbtn-empty { visibility: hidden; }
 
-        /* --- UI Dialogue Overlay --- */
+        /* --- Modals & Overlays --- */
+        .modal {
+            position: absolute;
+            inset: 12px;
+            background: var(--panel-bg);
+            border: 4px solid var(--border-color);
+            border-radius: 20px;
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 25;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            color: var(--dark-pink);
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .shop-item, .achievement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 238, 242, 0.6);
+            border: 2px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        /* --- Dialogue Box --- */
         #dialogue-box {
             position: absolute;
-            bottom: 42%;
+            bottom: 46%;
             left: 10px;
             right: 10px;
-            min-height: 90px;
+            min-height: 85px;
             background: var(--panel-bg);
             border: 3px solid var(--border-color);
             border-radius: 16px;
-            padding: 12px;
+            padding: 10px;
             display: none;
             flex-direction: column;
             justify-content: space-between;
             z-index: 10;
-            font-size: 14px;
+            font-size: 13px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
         #dialogue-prompt {
             align-self: flex-end;
-            font-size: 11px;
+            font-size: 10px;
             color: var(--dark-pink);
             animation: blink 1s infinite;
         }
@@ -185,23 +233,13 @@
             align-items: center;
         }
 
-        .battle-entity {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .battle-sprite {
-            width: 90px;
-            height: 90px;
-        }
+        .battle-sprite { width: 85px; height: 85px; }
 
         .battle-controls {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .btn {
@@ -210,15 +248,16 @@
             border-radius: 12px;
             color: #fff;
             font-family: inherit;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: bold;
-            padding: 12px;
+            padding: 10px;
             cursor: pointer;
-            box-shadow: 0 4px 0 var(--dark-pink);
+            box-shadow: 0 3px 0 var(--dark-pink);
             text-align: center;
         }
 
-        /* --- Start Screen --- */
+        .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--dark-pink); }
+
         #start-screen {
             position: absolute;
             inset: 0;
@@ -229,15 +268,11 @@
             justify-content: center;
             padding: 20px;
             gap: 16px;
-            z-index: 20;
+            z-index: 30;
             text-align: center;
         }
 
-        #start-screen h1 {
-            font-size: 30px;
-            color: var(--dark-pink);
-            text-shadow: 2px 2px 0 #fff;
-        }
+        #start-screen h1 { font-size: 28px; color: var(--dark-pink); text-shadow: 2px 2px 0 #fff; }
 
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -247,7 +282,7 @@
 <body>
 
     <div id="game-container">
-        <!-- HUD -->
+        <!-- HUD Bar -->
         <div id="hud">
             <div class="stat-group">
                 <span>🎀 LV <span id="player-level">1</span></span>
@@ -259,11 +294,13 @@
                 </div>
             </div>
             <div class="stat-group">
-                <span id="world-name-display">🌎 W1</span>
+                <span>🪙 <span id="coin-count">0</span></span>
             </div>
             <div class="stat-group">
-                <span id="quest-item-icon">🍰</span> <span id="item-count">0</span>/5
+                <span id="world-name-display">W1</span> (<span id="item-count">0</span>/5)
             </div>
+            <button class="icon-btn" onclick="Game.openShop()">🛒</button>
+            <button class="icon-btn" onclick="Game.openAchievements()">🏆</button>
         </div>
 
         <!-- Gameplay Canvas -->
@@ -284,14 +321,41 @@
 
         <!-- Dialogue Box -->
         <div id="dialogue-box">
-            <div id="dialogue-text">Welcome to Bunny's Quest!</div>
+            <div id="dialogue-text">Welcome!</div>
             <div id="dialogue-prompt">Tap to continue...</div>
         </div>
 
-        <!-- Battle Screen -->
+        <!-- Shop Modal -->
+        <div id="shop-modal" class="modal">
+            <div class="modal-title">🛒 Kawaii Bakery Shop</div>
+            <div>
+                <div class="shop-item">
+                    <div><strong>🍓 Strawberry Potion</strong><br><small>Restores 35 HP</small></div>
+                    <button class="btn" onclick="Game.buyItem('potion', 15)">15 🪙</button>
+                </div>
+                <div class="shop-item">
+                    <div><strong>🍪 Power Cookie</strong><br><small>Increases Attack Damage</small></div>
+                    <button class="btn" onclick="Game.buyItem('cookie', 25)">25 🪙</button>
+                </div>
+                <div class="shop-item">
+                    <div><strong>🌈 Rainbow Shield</strong><br><small>Reduces damage taken</small></div>
+                    <button class="btn" onclick="Game.buyItem('shield', 40)">40 🪙</button>
+                </div>
+            </div>
+            <button class="btn" onclick="Game.closeModals()">Close Shop</button>
+        </div>
+
+        <!-- Achievements Modal -->
+        <div id="achievements-modal" class="modal">
+            <div class="modal-title">🏆 Achievements</div>
+            <div id="achievements-list"></div>
+            <button class="btn" onclick="Game.closeModals()">Close</button>
+        </div>
+
+        <!-- Battle Overlay -->
         <div id="battle-overlay">
-            <div style="text-align: center; font-size: 18px; color: var(--dark-pink); font-weight: bold;">
-                ✨ Wild Encounter! ✨
+            <div style="text-align: center; font-size: 16px; color: var(--dark-pink); font-weight: bold;">
+                ✨ Battle Mode ✨
             </div>
             <div class="battle-stage">
                 <div class="battle-entity">
@@ -303,7 +367,7 @@
                 </div>
                 <div class="battle-entity">
                     <div id="battle-enemy-sprite" class="battle-sprite bouncing"></div>
-                    <div id="enemy-name"><strong>Grumpy Slime</strong></div>
+                    <div id="enemy-name"><strong>Slime</strong></div>
                     <div class="stat-bar-container">
                         <div id="battle-enemy-hp" class="stat-bar-fill" style="background: var(--accent-green);"></div>
                     </div>
@@ -311,127 +375,77 @@
             </div>
             <div class="battle-controls">
                 <button class="btn" onclick="Game.Battle.action('attack')">🎀 Tickle Attack</button>
+                <button class="btn" onclick="Game.Battle.action('glitter')">✨ Glitter Bomb</button>
                 <button class="btn" onclick="Game.Battle.action('heal')">🧁 Eat Cupcake</button>
-                <button class="btn" onclick="Game.Battle.action('wink')">✨ Cute Wink</button>
+                <button class="btn" onclick="Game.Battle.action('wink')">😉 Cute Wink</button>
             </div>
         </div>
 
         <!-- Start Screen -->
         <div id="start-screen">
-            <h1 class="bouncing">Bunny's Pastry Quest 🌸</h1>
-            <p style="font-size: 14px; color: var(--text-color);">Explore 4 Kawaii Worlds & unlock Rainbow Portals!</p>
-            <button class="btn" style="padding: 14px 28px; font-size: 20px;" onclick="Game.start()">Start Adventure ✨</button>
+            <h1 class="bouncing">Bunny's Multiverse 🌸</h1>
+            <p style="font-size: 13px; color: var(--text-color);">6 Worlds, Secret Levels, Shop & Abilities!</p>
+            <button class="btn" style="padding: 14px 28px; font-size: 18px;" onclick="Game.start()">Start Game ✨</button>
         </div>
     </div>
 
     <script>
         /* ==========================================
-           2. AUDIO SYSTEM (Synthesized Web Audio API)
+           2. AUDIO SYSTEM
            ========================================== */
         const Sound = {
             ctx: null,
-            init() {
-                if (!this.ctx) {
-                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-            },
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
             playTone(freq, type, duration) {
                 if (!this.ctx) return;
                 try {
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.value = freq;
+                    osc.type = type; osc.frequency.value = freq;
                     gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
                     gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + duration);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(); osc.stop(this.ctx.currentTime + duration);
                 } catch(e) {}
             },
             step() { this.playTone(280, 'sine', 0.04); },
-            pickup() { 
-                this.playTone(523, 'triangle', 0.08); 
-                setTimeout(() => this.playTone(659, 'triangle', 0.12), 60);
-            },
+            pickup() { this.playTone(523, 'triangle', 0.08); setTimeout(() => this.playTone(659, 'triangle', 0.12), 60); },
             hit() { this.playTone(140, 'sawtooth', 0.15); },
-            portal() {
-                [300, 400, 500, 600, 700, 800].forEach((f, i) => setTimeout(() => this.playTone(f, 'sine', 0.1), i * 50));
-            },
-            win() {
-                [440, 554, 659, 880].forEach((n, i) => setTimeout(() => this.playTone(n, 'sine', 0.15), i * 80));
-            }
+            portal() { [300, 400, 500, 600, 700].forEach((f, i) => setTimeout(() => this.playTone(f, 'sine', 0.08), i * 40)); },
+            win() { [440, 554, 659, 880].forEach((n, i) => setTimeout(() => this.playTone(n, 'sine', 0.12), i * 70)); }
         };
 
         /* ==========================================
-           3. WORLD DEFINITIONS
+           3. WORLD CONFIGURATION & ACHIEVEMENTS
            ========================================== */
         const WORLDS = [
-            {
-                name: "Sweet Forest",
-                icon: "🍰",
-                bgColor: "#e8f5e9",
-                tileColor1: "#e8f5e9",
-                tileColor2: "#f1f8e9",
-                treeColor: "#81c784",
-                enemyName: "Salty Slime",
-                enemyColor: "#a8e6cf",
-                itemType: "cupcake",
-                welcome: ["Welcome to Sweet Forest! 🌸", "Find 5 Cupcakes 🍰 to open the Portal!"]
-            },
-            {
-                name: "Candy Cloudland",
-                icon: "🍭",
-                bgColor: "#fff0f5",
-                tileColor1: "#fff0f5",
-                tileColor2: "#ffe4e1",
-                treeColor: "#ffb6c1",
-                enemyName: "Cotton Slime",
-                enemyColor: "#ffb7c5",
-                itemType: "lollipop",
-                welcome: ["Welcome to Candy Cloudland! ☁️🍭", "Find 5 Magical Lollipops 🍭 to unlock the Portal!"]
-            },
-            {
-                name: "Strawberry Boba Sea",
-                icon: "🧋",
-                bgColor: "#e0f7fa",
-                tileColor1: "#e0f7fa",
-                tileColor2: "#b2ebf2",
-                treeColor: "#4dd0e1",
-                enemyName: "Boba Pearl Slime",
-                enemyColor: "#b2194c",
-                itemType: "boba",
-                welcome: ["Welcome to Strawberry Boba Sea! 🧋🌊", "Find 5 Boba Milk Teas 🧋 to unlock the Portal!"]
-            },
-            {
-                name: "Starry Donut Galaxy",
-                icon: "🍩",
-                bgColor: "#f3e5f5",
-                tileColor1: "#f3e5f5",
-                tileColor2: "#e1bee7",
-                treeColor: "#ba68c8",
-                enemyName: "Cosmic Slime",
-                enemyColor: "#7e57c2",
-                itemType: "donut",
-                welcome: ["Welcome to Starry Donut Galaxy! 🍩✨", "Find 5 Cosmic Donuts 🍩 to save the universe!"]
-            }
+            { name: "Sweet Forest", icon: "🍰", bgColor: "#e8f5e9", tile1: "#e8f5e9", tile2: "#f1f8e9", tree: "#81c784", enemy: "Salty Slime", enemyColor: "#a8e6cf", item: "cupcake" },
+            { name: "Candy Cloudland", icon: "🍭", bgColor: "#fff0f5", tile1: "#fff0f5", tile2: "#ffe4e1", tree: "#ffb6c1", enemy: "Cotton Slime", enemyColor: "#ffb7c5", item: "lollipop" },
+            { name: "Strawberry Boba Sea", icon: "🧋", bgColor: "#e0f7fa", tile1: "#e0f7fa", tile2: "#b2ebf2", tree: "#4dd0e1", enemy: "Boba Slime", enemyColor: "#b2194c", item: "boba" },
+            { name: "Starry Donut Galaxy", icon: "🍩", bgColor: "#f3e5f5", tile1: "#f3e5f5", tile2: "#e1bee7", tree: "#ba68c8", enemy: "Cosmic Slime", enemyColor: "#7e57c2", item: "donut" },
+            { name: "Ice Cream Igloos", icon: "🍧", bgColor: "#e1f5fe", tile1: "#e1f5fe", tile2: "#b3e5fc", tree: "#81d4fa", enemy: "Frosty Slime", enemyColor: "#4fc3f7", item: "icecream" },
+            { name: "Rainbow Palace (Secret)", icon: "🦄", bgColor: "#fffde7", tile1: "#fffde7", tile2: "#fff9c4", tree: "#ffee58", enemy: "Rainbow King", enemyColor: "#ff4081", item: "star" }
         ];
 
+        const ACHIEVEMENTS = {
+            first_step: { title: "First Steps 🐾", desc: "Start your adventure", unlocked: false },
+            first_win: { title: "Slime Buster ⚔️", desc: "Win your first battle", unlocked: false },
+            shopper: { title: "Shopaholic 🛒", desc: "Buy an item from the shop", unlocked: false },
+            secret_finder: { title: "Secret Explorer 🗝️", desc: "Find a secret portal", unlocked: false }
+        };
+
         /* ==========================================
-           4. GRAPHICS & CACHING ENGINE
+           4. GRAPHICS ENGINE
            ========================================== */
         const Graphics = {
             cache: {},
-            createCache(key, width, height, renderFn) {
+            createCache(key, w, h, renderFn) {
                 if (this.cache[key]) return this.cache[key];
-                const c = document.createElement('canvas');
-                c.width = width; c.height = height;
-                renderFn(c.getContext('2d'), width / 2, height / 2, width);
+                const c = document.createElement('canvas'); c.width = w; c.height = h;
+                renderFn(c.getContext('2d'), w / 2, h / 2, w);
                 this.cache[key] = c;
                 return c;
             },
-
             getBunny(size) {
                 return this.createCache(`bunny_${size}`, size, size, (ctx, x, y, s) => {
                     ctx.save(); ctx.translate(x, y);
@@ -444,78 +458,44 @@
                     ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, s*0.1, s*0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.fillStyle = "#5d4037"; ctx.beginPath();
                     ctx.arc(-s*0.12, s*0.05, s*0.04, 0, Math.PI * 2); ctx.arc(s*0.12, s*0.05, s*0.04, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = "rgba(255, 133, 162, 0.5)"; ctx.beginPath();
-                    ctx.arc(-s*0.18, s*0.15, s*0.06, 0, Math.PI * 2); ctx.arc(s*0.18, s*0.15, s*0.06, 0, Math.PI * 2); ctx.fill();
                     ctx.restore();
                 });
             },
-
             getSlime(size, color) {
                 return this.createCache(`slime_${size}_${color}`, size, size, (ctx, x, y, s) => {
                     ctx.save(); ctx.translate(x, y);
                     ctx.fillStyle = color; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(-s*0.35, s*0.2);
-                    ctx.bezierCurveTo(-s*0.4, -s*0.3, s*0.4, -s*0.3, s*0.35, s*0.2);
-                    ctx.bezierCurveTo(s*0.35, s*0.35, -s*0.35, s*0.35, -s*0.35, s*0.2);
-                    ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(0, 0, s*0.3, 0, Math.PI*2); ctx.fill(); ctx.stroke();
                     ctx.fillStyle = "#5d4037"; ctx.beginPath();
-                    ctx.arc(-s*0.12, 0, s*0.04, 0, Math.PI * 2); ctx.arc(s*0.12, 0, s*0.04, 0, Math.PI * 2); ctx.fill();
+                    ctx.arc(-s*0.1, -s*0.05, s*0.04, 0, Math.PI*2); ctx.arc(s*0.1, -s*0.05, s*0.04, 0, Math.PI*2); ctx.fill();
                     ctx.restore();
                 });
             },
-
             getItem(size, type) {
                 return this.createCache(`item_${size}_${type}`, size, size, (ctx, x, y, s) => {
                     ctx.save(); ctx.translate(x, y);
-                    if (type === 'cupcake') {
-                        ctx.fillStyle = "#ffd3b6"; ctx.beginPath(); ctx.moveTo(-s*0.2, s*0.1); ctx.lineTo(-s*0.15, s*0.3); ctx.lineTo(s*0.15, s*0.3); ctx.lineTo(s*0.2, s*0.1); ctx.fill();
-                        ctx.fillStyle = "#ff85a2"; ctx.beginPath(); ctx.arc(0, 0, s*0.22, 0, Math.PI * 2); ctx.fill();
-                    } else if (type === 'lollipop') {
-                        ctx.fillStyle = "#d7ccc8"; ctx.fillRect(-s*0.04, 0, s*0.08, s*0.35);
-                        ctx.fillStyle = "#ff80ab"; ctx.beginPath(); ctx.arc(0, -s*0.1, s*0.22, 0, Math.PI * 2); ctx.fill();
-                    } else if (type === 'boba') {
-                        ctx.fillStyle = "#fff8e1"; ctx.fillRect(-s*0.18, -s*0.2, s*0.36, s*0.45);
-                        ctx.fillStyle = "#5d4037"; ctx.beginPath(); ctx.arc(-s*0.08, s*0.15, s*0.04, 0, Math.PI*2); ctx.arc(s*0.08, s*0.15, s*0.04, 0, Math.PI*2); ctx.fill();
-                    } else { // Donut
-                        ctx.fillStyle = "#ffb7c5"; ctx.beginPath(); ctx.arc(0, 0, s*0.25, 0, Math.PI*2); ctx.fill();
-                        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, s*0.08, 0, Math.PI*2); ctx.fill();
-                    }
+                    ctx.fillStyle = "#ff85a2"; ctx.beginPath(); ctx.arc(0, 0, s*0.25, 0, Math.PI*2); ctx.fill();
                     ctx.restore();
                 });
             },
-
             getPortal(size) {
                 return this.createCache(`portal_${size}`, size, size, (ctx, x, y, s) => {
                     ctx.save(); ctx.translate(x, y);
-                    const grad = ctx.createRadialGradient(0,0,5, 0,0,s*0.4);
-                    grad.addColorStop(0, '#ff80ab'); grad.addColorStop(0.5, '#b388ff'); grad.addColorStop(1, '#80d8ff');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath(); ctx.arc(0, 0, s*0.4, 0, Math.PI*2); ctx.fill();
+                    const grad = ctx.createRadialGradient(0,0,2, 0,0,s*0.4);
+                    grad.addColorStop(0, '#ff80ab'); grad.addColorStop(1, '#80d8ff');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, s*0.4, 0, Math.PI*2); ctx.fill();
                     ctx.restore();
                 });
             }
         };
 
         /* ==========================================
-           5. GAME LOGIC ENGINE
+           5. MAIN GAME LOGIC
            ========================================== */
         const Game = {
-            canvas: null,
-            ctx: null,
-            gridSize: 36,
-            cols: 10,
-            rows: 12,
-            state: 'START',
-            currentWorldIdx: 0,
-
-            player: { x: 1, y: 1, hp: 100, maxHp: 100, level: 1, itemsCollected: 0 },
-            map: [],
-            entities: [],
-            portal: null,
-            currentDialogue: [],
-            dialogueIdx: 0,
-            dirtyRender: true,
+            canvas: null, ctx: null, gridSize: 36, cols: 10, rows: 12, state: 'START', currentWorldIdx: 0,
+            player: { x: 1, y: 1, hp: 100, maxHp: 100, level: 1, coins: 10, atkBonus: 0, itemsCollected: 0 },
+            map: [], entities: [], portal: null, secretPortal: null, dirtyRender: true,
 
             init() {
                 this.canvas = document.getElementById('gameCanvas');
@@ -527,8 +507,7 @@
 
             resizeCanvas() {
                 const rect = this.canvas.parentElement.getBoundingClientRect();
-                this.canvas.width = rect.width;
-                this.canvas.height = rect.height * 0.6;
+                this.canvas.width = rect.width; this.canvas.height = rect.height * 0.55;
                 this.gridSize = Math.floor(Math.min(this.canvas.width / this.cols, this.canvas.height / this.rows));
                 this.dirtyRender = true;
             },
@@ -536,22 +515,22 @@
             start() {
                 Sound.init();
                 document.getElementById('start-screen').style.display = 'none';
+                this.unlockAchievement('first_step');
                 this.loadWorld(0);
             },
 
             loadWorld(idx) {
                 this.currentWorldIdx = idx;
                 this.player.itemsCollected = 0;
-                this.portal = null;
+                this.portal = null; this.secretPortal = null;
                 this.entities = [];
                 this.generateMap();
                 this.updateHUD();
 
                 const w = WORLDS[this.currentWorldIdx];
                 document.getElementById('game-container').style.background = w.bgColor;
-                this.state = 'WORLD';
-                this.dirtyRender = true;
-                this.triggerDialogue(w.welcome);
+                this.state = 'WORLD'; this.dirtyRender = true;
+                this.triggerDialogue([`Welcome to ${w.name}! ${w.icon}`, "Collect 5 items to spawn the Portal!"]);
                 this.loop();
             },
 
@@ -559,17 +538,11 @@
                 for (let r = 0; r < this.rows; r++) {
                     this.map[r] = [];
                     for (let c = 0; c < this.cols; c++) {
-                        if (r === 0 || r === this.rows - 1 || c === 0 || c === this.cols - 1) {
-                            this.map[r][c] = 1;
-                        } else {
-                            this.map[r][c] = Math.random() < 0.12 ? 1 : 0;
-                        }
+                        this.map[r][c] = (r === 0 || r === this.rows - 1 || c === 0 || c === this.cols - 1) ? 1 : (Math.random() < 0.12 ? 1 : 0);
                     }
                 }
-                this.player.x = 1; this.player.y = 1;
-                this.map[1][1] = 0;
+                this.player.x = 1; this.player.y = 1; this.map[1][1] = 0;
 
-                // Spawn 5 Quest Items
                 const w = WORLDS[this.currentWorldIdx];
                 for (let i = 0; i < 5; i++) {
                     let rx, ry;
@@ -577,26 +550,23 @@
                         rx = Math.floor(Math.random() * (this.cols - 2)) + 1;
                         ry = Math.floor(Math.random() * (this.rows - 2)) + 1;
                     } while (this.map[ry][rx] !== 0 || (rx === 1 && ry === 1));
+                    this.entities.push({ type: 'item', itemType: w.item, x: rx, y: ry, active: true });
+                }
 
-                    this.entities.push({ type: 'item', itemType: w.itemType, x: rx, y: ry, active: true });
+                // Random Secret Portal Trigger Chance in Worlds 2+
+                if (this.currentWorldIdx >= 1 && Math.random() < 0.5) {
+                    this.secretPortal = { x: 8, y: 1, active: true };
                 }
             },
 
             spawnPortal() {
                 this.portal = { x: 8, y: 10, active: true };
-                this.map[10][8] = 0;
-                Sound.portal();
-                this.triggerDialogue([
-                    "✨ A Rainbow Portal Appeared! 🌈",
-                    "Step onto the Portal to travel to the next world!"
-                ]);
+                this.map[10][8] = 0; Sound.portal();
+                this.triggerDialogue(["✨ Rainbow Portal Appeared! 🌈", "Step onto it to travel onwards!"]);
             },
 
             bindInputs() {
-                const handleMove = (dx, dy) => {
-                    if (this.state === 'WORLD') this.movePlayer(dx, dy);
-                };
-
+                const handleMove = (dx, dy) => { if (this.state === 'WORLD') this.movePlayer(dx, dy); };
                 document.getElementById('btn-up').onclick = () => handleMove(0, -1);
                 document.getElementById('btn-down').onclick = () => handleMove(0, 1);
                 document.getElementById('btn-left').onclick = () => handleMove(-1, 0);
@@ -613,148 +583,135 @@
                     }
                 });
 
-                document.getElementById('dialogue-box').onclick = () => {
-                    if (this.state === 'DIALOGUE') this.advanceDialogue();
-                };
+                document.getElementById('dialogue-box').onclick = () => { if (this.state === 'DIALOGUE') this.advanceDialogue(); };
             },
 
             movePlayer(dx, dy) {
-                const newX = this.player.x + dx;
-                const newY = this.player.y + dy;
-
+                const newX = this.player.x + dx, newY = this.player.y + dy;
                 if (this.map[newY][newX] === 1) return;
 
-                this.player.x = newX;
-                this.player.y = newY;
-                Sound.step();
-                this.dirtyRender = true;
+                this.player.x = newX; this.player.y = newY;
+                Sound.step(); this.dirtyRender = true;
 
-                // Check Portal Step
+                // Check Main Portal
                 if (this.portal && this.portal.active && newX === this.portal.x && newY === this.portal.y) {
-                    if (this.currentWorldIdx + 1 < WORLDS.length) {
-                        Sound.win();
-                        this.loadWorld(this.currentWorldIdx + 1);
+                    if (this.currentWorldIdx + 1 < WORLDS.length - 1) {
+                        Sound.win(); this.loadWorld(this.currentWorldIdx + 1);
                     } else {
-                        Sound.win();
-                        this.triggerDialogue([
-                            "👑 GRAND VICTORY! 👑",
-                            "You completed all 4 Kawaii Worlds!",
-                            "Bunny is the Ultimate Pastry Champion! 🎉✨"
-                        ]);
+                        Sound.win(); alert("🎉 You conquered all standard worlds! 🎉");
                     }
                     return;
                 }
 
-                // Quest Item Pickups
+                // Check Secret Portal
+                if (this.secretPortal && this.secretPortal.active && newX === this.secretPortal.x && newY === this.secretPortal.y) {
+                    this.unlockAchievement('secret_finder');
+                    Sound.portal();
+                    this.loadWorld(5); // Secret World
+                    return;
+                }
+
+                // Items
                 const item = this.entities.find(e => e.type === 'item' && e.active && e.x === newX && e.y === newY);
                 if (item) {
-                    item.active = false;
-                    this.player.itemsCollected++;
-                    Sound.pickup();
-                    this.updateHUD();
-
-                    if (this.player.itemsCollected >= 5) {
-                        this.spawnPortal();
-                    } else {
-                        this.triggerDialogue([`Found an item! (${this.player.itemsCollected}/5)`]);
-                    }
+                    item.active = false; this.player.itemsCollected++; this.player.coins += 5;
+                    Sound.pickup(); this.updateHUD();
+                    if (this.player.itemsCollected >= 5) this.spawnPortal();
                     return;
                 }
 
-                // Encounter
-                if (Math.random() < 0.12) {
-                    this.Battle.start();
-                }
+                // Encounters
+                if (Math.random() < 0.12) this.Battle.start();
             },
 
             triggerDialogue(lines) {
-                this.currentDialogue = lines;
-                this.dialogueIdx = 0;
-                this.state = 'DIALOGUE';
+                this.currentDialogue = lines; this.dialogueIdx = 0; this.state = 'DIALOGUE';
                 document.getElementById('dialogue-box').style.display = 'flex';
                 this.showDialogueLine();
             },
-
-            showDialogueLine() {
-                document.getElementById('dialogue-text').innerText = this.currentDialogue[this.dialogueIdx];
-            },
-
+            showDialogueLine() { document.getElementById('dialogue-text').innerText = this.currentDialogue[this.dialogueIdx]; },
             advanceDialogue() {
                 this.dialogueIdx++;
                 if (this.dialogueIdx >= this.currentDialogue.length) {
                     document.getElementById('dialogue-box').style.display = 'none';
-                    this.state = 'WORLD';
-                    this.dirtyRender = true;
-                } else {
-                    this.showDialogueLine();
-                }
+                    this.state = 'WORLD'; this.dirtyRender = true;
+                } else this.showDialogueLine();
             },
 
             updateHUD() {
-                const w = WORLDS[this.currentWorldIdx];
                 document.getElementById('player-level').innerText = this.player.level;
+                document.getElementById('coin-count').innerText = this.player.coins;
                 document.getElementById('world-name-display').innerText = `W${this.currentWorldIdx + 1}`;
-                document.getElementById('quest-item-icon').innerText = w.icon;
                 document.getElementById('item-count').innerText = this.player.itemsCollected;
                 document.getElementById('hp-bar').style.width = `${(this.player.hp / this.player.maxHp) * 100}%`;
+            },
+
+            openShop() { document.getElementById('shop-modal').style.display = 'flex'; },
+            openAchievements() {
+                const list = document.getElementById('achievements-list'); list.innerHTML = '';
+                Object.values(ACHIEVEMENTS).forEach(a => {
+                    list.innerHTML += `<div class="achievement-item"><div><strong>${a.title}</strong><br><small>${a.desc}</small></div><div>${a.unlocked ? '✅' : '🔒'}</div></div>`;
+                });
+                document.getElementById('achievements-modal').style.display = 'flex';
+            },
+            closeModals() {
+                document.getElementById('shop-modal').style.display = 'none';
+                document.getElementById('achievements-modal').style.display = 'none';
+            },
+            buyItem(type, cost) {
+                if (this.player.coins >= cost) {
+                    this.player.coins -= cost;
+                    if (type === 'potion') this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
+                    if (type === 'cookie') this.player.atkBonus += 5;
+                    this.unlockAchievement('shopper');
+                    this.updateHUD(); Sound.pickup(); alert("Item purchased!");
+                } else alert("Not enough coins!");
+            },
+            unlockAchievement(id) {
+                if (ACHIEVEMENTS[id] && !ACHIEVEMENTS[id].unlocked) {
+                    ACHIEVEMENTS[id].unlocked = true;
+                    Sound.win();
+                }
             },
 
             render() {
                 if (!this.dirtyRender) return;
                 this.dirtyRender = false;
-
                 this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
                 const offsetX = (this.canvas.width - (this.cols * this.gridSize)) / 2;
                 const offsetY = (this.canvas.height - (this.rows * this.gridSize)) / 2;
                 const w = WORLDS[this.currentWorldIdx];
 
-                // Render Map
                 for (let r = 0; r < this.rows; r++) {
                     for (let c = 0; c < this.cols; c++) {
-                        const x = offsetX + c * this.gridSize;
-                        const y = offsetY + r * this.gridSize;
-
+                        const x = offsetX + c * this.gridSize, y = offsetY + r * this.gridSize;
                         if (this.map[r][c] === 1) {
-                            this.ctx.fillStyle = w.tileColor2;
-                            this.ctx.fillRect(x, y, this.gridSize, this.gridSize);
-                            this.ctx.fillStyle = w.treeColor;
-                            this.ctx.beginPath();
-                            this.ctx.arc(x + this.gridSize/2, y + this.gridSize/2, this.gridSize*0.35, 0, Math.PI * 2);
-                            this.ctx.fill();
+                            this.ctx.fillStyle = w.tree; this.ctx.fillRect(x, y, this.gridSize, this.gridSize);
                         } else {
-                            this.ctx.fillStyle = (r + c) % 2 === 0 ? w.tileColor1 : w.tileColor2;
+                            this.ctx.fillStyle = (r + c) % 2 === 0 ? w.tile1 : w.tile2;
                             this.ctx.fillRect(x, y, this.gridSize, this.gridSize);
                         }
                     }
                 }
 
-                // Render Items & Portal
                 this.entities.forEach(e => {
                     if (!e.active) return;
-                    const x = offsetX + e.x * this.gridSize;
-                    const y = offsetY + e.y * this.gridSize;
-                    this.ctx.drawImage(Graphics.getItem(this.gridSize, e.itemType), x, y);
+                    this.ctx.drawImage(Graphics.getItem(this.gridSize, e.itemType), offsetX + e.x * this.gridSize, offsetY + e.y * this.gridSize);
                 });
 
                 if (this.portal && this.portal.active) {
-                    const px = offsetX + this.portal.x * this.gridSize;
-                    const py = offsetY + this.portal.y * this.gridSize;
-                    this.ctx.drawImage(Graphics.getPortal(this.gridSize), px, py);
+                    this.ctx.drawImage(Graphics.getPortal(this.gridSize), offsetX + this.portal.x * this.gridSize, offsetY + this.portal.y * this.gridSize);
+                }
+                if (this.secretPortal && this.secretPortal.active) {
+                    this.ctx.drawImage(Graphics.getPortal(this.gridSize), offsetX + this.secretPortal.x * this.gridSize, offsetY + this.secretPortal.y * this.gridSize);
                 }
 
-                // Render Player
-                this.ctx.drawImage(
-                    Graphics.getBunny(this.gridSize), 
-                    offsetX + this.player.x * this.gridSize, 
-                    offsetY + this.player.y * this.gridSize
-                );
+                this.ctx.drawImage(Graphics.getBunny(this.gridSize), offsetX + this.player.x * this.gridSize, offsetY + this.player.y * this.gridSize);
             },
 
             loop() {
-                if (Game.state === 'WORLD' || Game.state === 'DIALOGUE') {
-                    Game.render();
-                }
+                if (Game.state === 'WORLD' || Game.state === 'DIALOGUE') Game.render();
                 requestAnimationFrame(Game.loop);
             },
 
@@ -762,82 +719,55 @@
                6. BATTLE SYSTEM
                ========================================== */
             Battle: {
-                enemyHp: 30,
-                maxEnemyHp: 30,
-
+                enemyHp: 30, maxEnemyHp: 30,
                 start() {
                     Game.state = 'BATTLE';
                     const w = WORLDS[Game.currentWorldIdx];
-                    this.enemyHp = 20 + (Game.currentWorldIdx * 15) + (Game.player.level * 5);
-                    this.maxEnemyHp = this.enemyHp;
-
-                    document.getElementById('enemy-name').innerText = w.enemyName;
+                    this.enemyHp = 25 + (Game.currentWorldIdx * 12); this.maxEnemyHp = this.enemyHp;
+                    document.getElementById('enemy-name').innerText = w.enemy;
                     document.getElementById('battle-overlay').style.display = 'flex';
-                    this.renderSprites();
-                    this.updateStats();
+                    this.renderSprites(); this.updateStats();
                 },
-
                 renderSprites() {
                     const pContainer = document.getElementById('battle-player-sprite');
                     const eContainer = document.getElementById('battle-enemy-sprite');
                     pContainer.innerHTML = ''; eContainer.innerHTML = '';
-
-                    const w = WORLDS[Game.currentWorldIdx];
-                    pContainer.appendChild(Graphics.getBunny(90));
-                    eContainer.appendChild(Graphics.getSlime(90, w.enemyColor));
+                    pContainer.appendChild(Graphics.getBunny(85));
+                    eContainer.appendChild(Graphics.getSlime(85, WORLDS[Game.currentWorldIdx].enemyColor));
                 },
-
                 updateStats() {
                     document.getElementById('battle-player-hp').style.width = `${(Game.player.hp / Game.player.maxHp) * 100}%`;
                     document.getElementById('battle-enemy-hp').style.width = `${(this.enemyHp / this.maxEnemyHp) * 100}%`;
                 },
-
                 action(type) {
-                    if (type === 'attack') {
-                        this.enemyHp = Math.max(0, this.enemyHp - (12 + Game.player.level * 4));
-                        Sound.hit();
-                    } else if (type === 'heal') {
-                        Game.player.hp = Math.min(Game.player.maxHp, Game.player.hp + 25);
-                        Sound.pickup();
-                    } else if (type === 'wink') {
-                        this.enemyHp = Math.max(0, this.enemyHp - 15);
-                        Sound.win();
-                    }
+                    let dmg = 10 + Game.player.atkBonus;
+                    if (type === 'attack') { this.enemyHp = Math.max(0, this.enemyHp - dmg); Sound.hit(); }
+                    else if (type === 'glitter') { this.enemyHp = Math.max(0, this.enemyHp - (dmg + 12)); Sound.hit(); }
+                    else if (type === 'heal') { Game.player.hp = Math.min(Game.player.maxHp, Game.player.hp + 20); Sound.pickup(); }
+                    else if (type === 'wink') { this.enemyHp = Math.max(0, this.enemyHp - 15); Sound.win(); }
 
                     this.updateStats();
 
                     if (this.enemyHp <= 0) {
                         setTimeout(() => {
-                            Sound.win();
-                            alert("✨ Enemy defeated! Level Up! ✨");
-                            Game.player.level++;
-                            Game.player.maxHp += 15;
-                            Game.player.hp = Game.player.maxHp;
-                            Game.updateHUD();
-                            this.end();
+                            Sound.win(); Game.player.coins += 10; Game.unlockAchievement('first_win');
+                            alert("Victory! +10 Coins 🪙"); Game.updateHUD(); this.end();
                         }, 150);
                         return;
                     }
 
-                    // Enemy Counter
                     setTimeout(() => {
-                        Game.player.hp = Math.max(0, Game.player.hp - (Math.floor(Math.random() * 6) + 4 + Game.currentWorldIdx * 2));
-                        Sound.hit();
-                        this.updateStats();
-
+                        Game.player.hp = Math.max(0, Game.player.hp - (Math.floor(Math.random() * 6) + 4));
+                        Sound.hit(); this.updateStats();
                         if (Game.player.hp <= 0) {
-                            alert("Oh no! Bunny passed out! Restoring health...");
-                            Game.player.hp = Game.player.maxHp;
-                            Game.updateHUD();
-                            this.end();
+                            alert("Bunny passed out! Restoring HP...");
+                            Game.player.hp = Game.player.maxHp; Game.updateHUD(); this.end();
                         }
-                    }, 400);
+                    }, 350);
                 },
-
                 end() {
                     document.getElementById('battle-overlay').style.display = 'none';
-                    Game.state = 'WORLD';
-                    Game.dirtyRender = true;
+                    Game.state = 'WORLD'; Game.dirtyRender = true;
                 }
             }
         };
