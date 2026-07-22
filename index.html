@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bunny's Pastry Quest: Ultimate Multiverse 🌸✨</title>
+    <title>Bunny's Pastry Quest: Kawaii Deluxe 🌸✨</title>
     <style>
         /* ==========================================
-           1. STYLES & KAWAII ANIMATIONS
+           1. STYLES & KAWAII DELUXE ANIMATIONS
            ========================================== */
         :root {
             --bg-color: #ffeef2;
@@ -14,6 +14,7 @@
             --primary-pink: #ffb7c5;
             --dark-pink: #ff85a2;
             --accent-green: #a8e6cf;
+            --accent-gold: #ffe082;
             --text-color: #5d4037;
             --border-color: #ffcad4;
         }
@@ -38,8 +39,7 @@
             min-height: 100vh;
             overflow: hidden;
             position: fixed;
-            width: 100%;
-            height: 100%;
+            width: 100%; height: 100%;
         }
 
         #game-container {
@@ -64,7 +64,7 @@
             touch-action: none;
         }
 
-        /* --- FX Overlay Layer (Non-blocking) --- */
+        /* --- FX Overlay Layers --- */
         #fx-canvas {
             position: absolute;
             top: 0; left: 0;
@@ -111,7 +111,7 @@
             cursor: pointer; box-shadow: 0 2px 0 var(--dark-pink);
         }
 
-        /* --- Achievement Banner Banner FX --- */
+        /* --- Achievement Banner --- */
         #achievement-banner {
             position: absolute;
             top: -70px; left: 50%;
@@ -128,7 +128,7 @@
 
         #achievement-banner.show { top: 15px; }
 
-        /* --- Touch D-Pad Controls --- */
+        /* --- Touch D-Pad --- */
         #dpad-container {
             width: 100%; height: 45%;
             background: var(--bg-color);
@@ -216,6 +216,14 @@
 
         #start-screen h1 { font-size: 28px; color: var(--dark-pink); text-shadow: 2px 2px 0 #fff; }
 
+        /* Screen Shake Animation */
+        .shake { animation: shake 0.3s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            20%, 60% { transform: translate(-5px, 5px); }
+            40%, 80% { transform: translate(5px, -5px); }
+        }
+
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         .bouncing { animation: bounce 1.5s infinite; }
@@ -280,12 +288,16 @@
                     <button class="btn" onclick="Game.buyItem('potion', 15, event)">15 🪙</button>
                 </div>
                 <div class="shop-item">
-                    <div><strong>🍪 Power Cookie</strong><br><small>Increases Attack Damage</small></div>
-                    <button class="btn" onclick="Game.buyItem('cookie', 25, event)">25 🪙</button>
+                    <div><strong>🎀 Pink Bow</strong><br><small>Equipable: +10 Max HP</small></div>
+                    <button class="btn" onclick="Game.buyItem('bow', 30, event)">30 🪙</button>
                 </div>
                 <div class="shop-item">
-                    <div><strong>🌈 Rainbow Shield</strong><br><small>Reduces damage taken</small></div>
-                    <button class="btn" onclick="Game.buyItem('shield', 40, event)">40 🪙</button>
+                    <div><strong>👑 Golden Crown</strong><br><small>Equipable: Double Coins!</small></div>
+                    <button class="btn" onclick="Game.buyItem('crown', 50, event)">50 🪙</button>
+                </div>
+                <div class="shop-item">
+                    <div><strong>🐾 Puffer Slime Pet</strong><br><small>Follows Bunny around!</small></div>
+                    <button class="btn" onclick="Game.buyItem('pet', 60, event)">60 🪙</button>
                 </div>
             </div>
             <button class="btn" onclick="Game.closeModals()">Close Shop</button>
@@ -326,7 +338,7 @@
         <!-- Start Screen -->
         <div id="start-screen">
             <h1 class="bouncing">Bunny's Multiverse 🌸</h1>
-            <p style="font-size: 13px; color: var(--text-color);">6 Worlds, Visual FX, Shop & Abilities!</p>
+            <p style="font-size: 13px; color: var(--text-color);">6 Worlds, Pets, Accessories, Shop & Ambient VFX!</p>
             <button class="btn" style="padding: 14px 28px; font-size: 18px;" onclick="Game.start()">Start Game ✨</button>
         </div>
     </div>
@@ -336,11 +348,12 @@
            2. LIGHTWEIGHT PARTICLE & VISUAL FX ENGINE
            ========================================== */
         const FX = {
-            canvas: null, ctx: null, particles: [],
+            canvas: null, ctx: null, particles: [], ambientParticles: [],
             init() {
                 this.canvas = document.getElementById('fx-canvas');
                 this.ctx = this.canvas.getContext('2d');
                 this.resize();
+                this.spawnAmbient();
                 window.addEventListener('resize', () => this.resize());
                 this.loop();
             },
@@ -349,48 +362,72 @@
                 this.canvas.width = this.canvas.parentElement.clientWidth;
                 this.canvas.height = this.canvas.parentElement.clientHeight;
             },
-            spawn(x, y, count, type) {
+            spawnAmbient() {
+                for(let i = 0; i < 15; i++) {
+                    this.ambientParticles.push({
+                        x: Math.random() * window.innerWidth,
+                        y: Math.random() * window.innerHeight,
+                        vy: Math.random() * 0.5 + 0.2,
+                        size: Math.random() * 6 + 4,
+                        symbol: ['🌸', '✨', '💖'][Math.floor(Math.random()*3)]
+                    });
+                }
+            },
+            spawn(x, y, count, type, text=null) {
+                if (text) {
+                    this.particles.push({ x: x, y: y, vy: -1.5, life: 1, decay: 0.02, text: text, color: '#ff4081' });
+                    return;
+                }
                 for (let i = 0; i < count; i++) {
                     this.particles.push({
                         x: x, y: y,
                         vx: (Math.random() - 0.5) * 6,
                         vy: (Math.random() - 0.5) * 6 - 2,
                         size: Math.random() * 8 + 4,
-                        life: 1,
-                        decay: Math.random() * 0.03 + 0.02,
-                        type: type, // 'heart', 'star', 'glitter'
-                        color: ['#ffb7c5', '#ff85a2', '#b5ead7', '#e2f0cb', '#ffdac1'][Math.floor(Math.random()*5)]
+                        life: 1, decay: Math.random() * 0.03 + 0.02,
+                        type: type,
+                        color: ['#ffb7c5', '#ff85a2', '#b5ead7', '#e2f0cb'][Math.floor(Math.random()*4)]
                     });
                 }
             },
             update() {
                 this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Update Drifting Ambient Sakura/Sparkles
+                this.ambientParticles.forEach(p => {
+                    p.y += p.vy;
+                    if (p.y > this.canvas.height) p.y = -10;
+                    this.ctx.font = `${p.size * 2}px sans-serif`;
+                    this.ctx.globalAlpha = 0.4;
+                    this.ctx.fillText(p.symbol, p.x, p.y);
+                });
+
+                // Update Burst VFX
                 for (let i = this.particles.length - 1; i >= 0; i--) {
                     const p = this.particles[i];
-                    p.x += p.vx; p.y += p.vy;
-                    p.life -= p.decay;
-
-                    if (p.life <= 0) {
-                        this.particles.splice(i, 1);
-                        continue;
-                    }
-
-                    this.ctx.save();
-                    this.ctx.globalAlpha = p.life;
-                    this.ctx.fillStyle = p.color;
-
-                    if (p.type === 'heart') {
-                        this.ctx.font = `${p.size * 2}px sans-serif`;
-                        this.ctx.fillText('💖', p.x, p.y);
-                    } else if (p.type === 'star') {
-                        this.ctx.font = `${p.size * 2}px sans-serif`;
-                        this.ctx.fillText('✨', p.x, p.y);
+                    if (p.text) {
+                        p.y += p.vy; p.life -= p.decay;
+                        this.ctx.font = 'bold 16px sans-serif';
+                        this.ctx.fillStyle = p.color;
+                        this.ctx.globalAlpha = p.life;
+                        this.ctx.fillText(p.text, p.x, p.y);
                     } else {
-                        this.ctx.beginPath();
-                        this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                        this.ctx.fill();
+                        p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+                        this.ctx.save();
+                        this.ctx.globalAlpha = p.life;
+                        this.ctx.fillStyle = p.color;
+                        if (p.type === 'heart') {
+                            this.ctx.font = `${p.size * 2}px sans-serif`;
+                            this.ctx.fillText('💖', p.x, p.y);
+                        } else if (p.type === 'star') {
+                            this.ctx.font = `${p.size * 2}px sans-serif`;
+                            this.ctx.fillText('✨', p.x, p.y);
+                        } else {
+                            this.ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+                        }
+                        this.ctx.restore();
                     }
-                    this.ctx.restore();
+                    if (p.life <= 0) this.particles.splice(i, 1);
                 }
             },
             loop() {
@@ -433,14 +470,14 @@
             { name: "Strawberry Boba Sea", icon: "🧋", bgColor: "#e0f7fa", tile1: "#e0f7fa", tile2: "#b2ebf2", tree: "#4dd0e1", enemy: "Boba Slime", enemyColor: "#b2194c", item: "boba" },
             { name: "Starry Donut Galaxy", icon: "🍩", bgColor: "#f3e5f5", tile1: "#f3e5f5", tile2: "#e1bee7", tree: "#ba68c8", enemy: "Cosmic Slime", enemyColor: "#7e57c2", item: "donut" },
             { name: "Ice Cream Igloos", icon: "🍧", bgColor: "#e1f5fe", tile1: "#e1f5fe", tile2: "#b3e5fc", tree: "#81d4fa", enemy: "Frosty Slime", enemyColor: "#4fc3f7", item: "icecream" },
-            { name: "Rainbow Palace", icon: "🦄", bgColor: "#fffde7", tile1: "#fffde7", tile2: "#fff9c4", tree: "#ffee58", enemy: "Rainbow King", enemyColor: "#ff4081", item: "star" }
+            { name: "Sakura Garden", icon: "🌸", bgColor: "#fce4ec", tile1: "#fce4ec", tile2: "#f8bbd0", tree: "#f06292", enemy: "Sakura Spirit", enemyColor: "#f48fb1", item: "sakura" }
         ];
 
         const ACHIEVEMENTS = {
             first_step: { title: "First Steps 🐾", desc: "Start your adventure", unlocked: false },
             first_win: { title: "Slime Buster ⚔️", desc: "Win your first battle", unlocked: false },
             shopper: { title: "Shopaholic 🛒", desc: "Buy an item from the shop", unlocked: false },
-            secret_finder: { title: "Secret Explorer 🗝️", desc: "Find a secret portal", unlocked: false }
+            pet_owner: { title: "Pet Parent 🐾", desc: "Adopt a Puffer Slime pet", unlocked: false }
         };
 
         /* ==========================================
@@ -455,8 +492,8 @@
                 this.cache[key] = c;
                 return c;
             },
-            getBunny(size) {
-                return this.createCache(`bunny_${size}`, size, size, (ctx, x, y, s) => {
+            getBunny(size, accessory=null) {
+                return this.createCache(`bunny_${size}_${accessory}`, size, size, (ctx, x, y, s) => {
                     ctx.save(); ctx.translate(x, y);
                     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#ffcad4"; ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.ellipse(-s*0.25, -s*0.25, s*0.12, s*0.3, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -467,6 +504,16 @@
                     ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, s*0.1, s*0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.fillStyle = "#5d4037"; ctx.beginPath();
                     ctx.arc(-s*0.12, s*0.05, s*0.04, 0, Math.PI * 2); ctx.arc(s*0.12, s*0.05, s*0.04, 0, Math.PI * 2); ctx.fill();
+
+                    // Accessories
+                    if (accessory === 'crown') {
+                        ctx.fillStyle = "#ffe082"; ctx.beginPath();
+                        ctx.moveTo(-s*0.15, -s*0.25); ctx.lineTo(-s*0.2, -s*0.4); ctx.lineTo(-s*0.08, -s*0.3);
+                        ctx.lineTo(0, -s*0.45); ctx.lineTo(s*0.08, -s*0.3); ctx.lineTo(s*0.2, -s*0.4); ctx.lineTo(s*0.15, -s*0.25); ctx.closePath(); ctx.fill();
+                    } else if (accessory === 'bow') {
+                        ctx.fillStyle = "#ff85a2"; ctx.beginPath(); ctx.arc(0, -s*0.22, s*0.08, 0, Math.PI*2); ctx.fill();
+                    }
+
                     ctx.restore();
                 });
             },
@@ -503,8 +550,9 @@
            ========================================== */
         const Game = {
             canvas: null, ctx: null, gridSize: 36, cols: 10, rows: 12, state: 'START', currentWorldIdx: 0,
-            player: { x: 1, y: 1, hp: 100, maxHp: 100, level: 1, coins: 10, atkBonus: 0, itemsCollected: 0 },
-            map: [], entities: [], portal: null, secretPortal: null, dirtyRender: true,
+            player: { x: 1, y: 1, hp: 100, maxHp: 100, level: 1, coins: 10, accessory: null, hasPet: false, itemsCollected: 0 },
+            pet: { x: 1, y: 1 },
+            map: [], entities: [], portal: null, dirtyRender: true,
 
             init() {
                 this.canvas = document.getElementById('gameCanvas');
@@ -532,7 +580,7 @@
             loadWorld(idx) {
                 this.currentWorldIdx = idx;
                 this.player.itemsCollected = 0;
-                this.portal = null; this.secretPortal = null;
+                this.portal = null;
                 this.entities = [];
                 this.generateMap();
                 this.updateHUD();
@@ -552,6 +600,7 @@
                     }
                 }
                 this.player.x = 1; this.player.y = 1; this.map[1][1] = 0;
+                this.pet.x = 1; this.pet.y = 1;
 
                 const w = WORLDS[this.currentWorldIdx];
                 for (let i = 0; i < 5; i++) {
@@ -561,10 +610,6 @@
                         ry = Math.floor(Math.random() * (this.rows - 2)) + 1;
                     } while (this.map[ry][rx] !== 0 || (rx === 1 && ry === 1));
                     this.entities.push({ type: 'item', itemType: w.item, x: rx, y: ry, active: true });
-                }
-
-                if (this.currentWorldIdx >= 1 && Math.random() < 0.5) {
-                    this.secretPortal = { x: 8, y: 1, active: true };
                 }
             },
 
@@ -599,25 +644,20 @@
                 const newX = this.player.x + dx, newY = this.player.y + dy;
                 if (this.map[newY][newX] === 1) return;
 
+                // Update Pet Position
+                this.pet.x = this.player.x; this.pet.y = this.player.y;
+
                 this.player.x = newX; this.player.y = newY;
                 Sound.step(); this.dirtyRender = true;
 
                 // Portal Warp FX
                 if (this.portal && this.portal.active && newX === this.portal.x && newY === this.portal.y) {
                     FX.spawn(window.innerWidth / 2, window.innerHeight / 3, 20, 'star');
-                    if (this.currentWorldIdx + 1 < WORLDS.length - 1) {
+                    if (this.currentWorldIdx + 1 < WORLDS.length) {
                         Sound.win(); this.loadWorld(this.currentWorldIdx + 1);
                     } else {
-                        Sound.win(); alert("🎉 You conquered all standard worlds! 🎉");
+                        Sound.win(); alert("🎉 You conquered all 6 Kawaii Worlds! 🎉");
                     }
-                    return;
-                }
-
-                // Secret Portal Warp FX
-                if (this.secretPortal && this.secretPortal.active && newX === this.secretPortal.x && newY === this.secretPortal.y) {
-                    FX.spawn(window.innerWidth / 2, window.innerHeight / 3, 25, 'star');
-                    this.unlockAchievement('secret_finder');
-                    Sound.portal(); this.loadWorld(5);
                     return;
                 }
 
@@ -671,11 +711,11 @@
                 if (this.player.coins >= cost) {
                     this.player.coins -= cost;
                     if (type === 'potion') this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
-                    if (type === 'cookie') this.player.atkBonus += 5;
+                    if (type === 'bow') { this.player.accessory = 'bow'; this.player.maxHp += 10; this.player.hp += 10; }
+                    if (type === 'crown') { this.player.accessory = 'crown'; }
+                    if (type === 'pet') { this.player.hasPet = true; this.unlockAchievement('pet_owner'); }
                     
-                    // Shopping Heart Burst FX
                     if (event) FX.spawn(event.clientX, event.clientY, 12, 'heart');
-
                     this.unlockAchievement('shopper');
                     this.updateHUD(); Sound.pickup();
                 } else alert("Not enough coins!");
@@ -685,7 +725,6 @@
                     ACHIEVEMENTS[id].unlocked = true;
                     Sound.win();
                     
-                    // Show Floating Achievement Toast Banner
                     const banner = document.getElementById('achievement-banner');
                     document.getElementById('ach-title').innerText = ACHIEVEMENTS[id].title;
                     document.getElementById('ach-desc').innerText = ACHIEVEMENTS[id].desc;
@@ -725,11 +764,14 @@
                 if (this.portal && this.portal.active) {
                     this.ctx.drawImage(Graphics.getPortal(this.gridSize), offsetX + this.portal.x * this.gridSize, offsetY + this.portal.y * this.gridSize);
                 }
-                if (this.secretPortal && this.secretPortal.active) {
-                    this.ctx.drawImage(Graphics.getPortal(this.gridSize), offsetX + this.secretPortal.x * this.gridSize, offsetY + this.secretPortal.y * this.gridSize);
+
+                // Render Companion Pet
+                if (this.player.hasPet) {
+                    this.ctx.drawImage(Graphics.getSlime(this.gridSize*0.7, "#b5ead7"), offsetX + this.pet.x * this.gridSize, offsetY + this.pet.y * this.gridSize);
                 }
 
-                this.ctx.drawImage(Graphics.getBunny(this.gridSize), offsetX + this.player.x * this.gridSize, offsetY + this.player.y * this.gridSize);
+                // Render Player
+                this.ctx.drawImage(Graphics.getBunny(this.gridSize, this.player.accessory), offsetX + this.player.x * this.gridSize, offsetY + this.player.y * this.gridSize);
             },
 
             loop() {
@@ -754,7 +796,7 @@
                     const pContainer = document.getElementById('battle-player-sprite');
                     const eContainer = document.getElementById('battle-enemy-sprite');
                     pContainer.innerHTML = ''; eContainer.innerHTML = '';
-                    pContainer.appendChild(Graphics.getBunny(85));
+                    pContainer.appendChild(Graphics.getBunny(85, Game.player.accessory));
                     eContainer.appendChild(Graphics.getSlime(85, WORLDS[Game.currentWorldIdx].enemyColor));
                 },
                 updateStats() {
@@ -762,17 +804,24 @@
                     document.getElementById('battle-enemy-hp').style.width = `${(this.enemyHp / this.maxEnemyHp) * 100}%`;
                 },
                 action(type) {
-                    let dmg = 10 + Game.player.atkBonus;
+                    let dmg = 10;
                     const enemyEl = document.getElementById('battle-enemy-sprite');
                     const rect = enemyEl.getBoundingClientRect();
 
                     if (type === 'attack') { 
                         this.enemyHp = Math.max(0, this.enemyHp - dmg); Sound.hit();
                         FX.spawn(rect.left + 40, rect.top + 40, 8, 'glitter');
+                        FX.spawn(rect.left + 30, rect.top, 0, null, `-${dmg} HP`);
                     }
                     else if (type === 'glitter') { 
-                        this.enemyHp = Math.max(0, this.enemyHp - (dmg + 12)); Sound.hit();
+                        const isCrit = Math.random() < 0.5;
+                        const critDmg = isCrit ? dmg + 20 : dmg + 10;
+                        this.enemyHp = Math.max(0, this.enemyHp - critDmg); Sound.hit();
+                        document.getElementById('game-container').classList.add('shake');
+                        setTimeout(() => document.getElementById('game-container').classList.remove('shake'), 300);
+
                         FX.spawn(rect.left + 40, rect.top + 40, 20, 'star');
+                        FX.spawn(rect.left + 20, rect.top - 10, 0, null, isCrit ? `CRITICAL! -${critDmg}` : `-${critDmg}`);
                     }
                     else if (type === 'heal') { 
                         Game.player.hp = Math.min(Game.player.maxHp, Game.player.hp + 20); Sound.pickup();
@@ -788,8 +837,11 @@
 
                     if (this.enemyHp <= 0) {
                         setTimeout(() => {
-                            Sound.win(); Game.player.coins += 10; Game.unlockAchievement('first_win');
-                            alert("Victory! +10 Coins 🪙"); Game.updateHUD(); this.end();
+                            Sound.win();
+                            const reward = Game.player.accessory === 'crown' ? 20 : 10;
+                            Game.player.coins += reward;
+                            Game.unlockAchievement('first_win');
+                            alert(`Victory! +${reward} Coins 🪙`); Game.updateHUD(); this.end();
                         }, 150);
                         return;
                     }
